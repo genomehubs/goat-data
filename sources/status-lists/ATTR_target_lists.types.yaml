@@ -52,6 +52,7 @@ defaults:
         - huntomics
         - i5k
         - ilebp
+        - inct-gb
         - ipm
         - 1kfg
         - lmgp
@@ -163,6 +164,8 @@ defaults:
         description: "i5K (click to view GoaT project page)"
       ilebp:
         description: "Illinois EBP Pilot (click to view GoaT project page)"
+      inct-gb:
+        description: "Instituto Nacional de Ciência e Tecnologia em Genômica da Biodiversidade (click to view GoaT project page)"
       ipm:
         description: "Integrated Pest Management Omics Initiative (click to view GoaT project page)"
       1kfg:

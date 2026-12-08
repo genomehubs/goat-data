@@ -169,6 +169,9 @@ attributes:
   sequencing_status_ilebp:
     description: Sequencing status for Illinois EBP Pilot Project
     display_name: Sequencing status IlEBP
+  sequencing_status_inct-gb:
+    description: Sequencing status for INCT-GB Project
+    display_name: Sequencing status INCT-GB
   sequencing_status_ipm:
     description: Sequencing status for Integrated Pest Management Omics Initiative
     display_name: Sequencing status IPM
