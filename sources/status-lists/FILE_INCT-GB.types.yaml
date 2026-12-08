@@ -1,0 +1,47 @@
+file:
+  format: tsv
+  header: true
+#  comment: "#"
+  name: INCT-GB_expanded.tsv
+  source: Declared Target List - INCT-GB
+  source_description: Declared Status Lists -INCT-GB - live spreadsheet
+  source_contact: Eduardo Eizirik, PUCRS
+  source_date: "2026-07-24"
+  needs:
+    - ATTR_seq_status_project.types.yaml
+    - ATTR_status_lists.types.yaml
+    - ATTR_target_lists.types.yaml
+attributes:
+  long_list:
+    header: project
+  sequencing_status:
+    header: sequencing_status
+  sequencing_status_inct-gb:
+    header: sequencing_status
+  contributing_project_lab:
+    header: contributing_project_lab
+  sample_collected:
+    header: sample_collected
+  sample_acquired:
+    header: sample_acquired
+  in_progress:
+    header: in_progress
+  data_generation:
+    header: data_generation
+  in_assembly:
+    header: in_assembly
+  insdc_submitted:
+    header: insdc_submitted
+  open:
+    header: open
+  insdc_open:
+    header: insdc_open
+  published:
+    header: published
+taxonomy:
+  taxon_id:
+    header: ncbi_taxon_id
+  species:
+    header: species
+  family:
+    header: family

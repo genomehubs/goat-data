@@ -9,154 +9,155 @@ attributes:
       Complete Genome: insdc_open
   open:
     display_group: sequencing_status
-    header: bioProjectAccession
+    header: projectAcronym
     separator:
-      - ;
-    translate:
-      PRJNA533106: EBP
-      PRJEB33226: 25GP
-      PRJEB81973: 959NG
-      PRJNA1245457: 1000GCH
-      PRJEB80366: AEGIS
-      PRJNA811786: AFRICABP
-      PRJNA555319: AG100PEST
-      PRJEB51690: ANOPHELES
-      PRJEB43743: ASG
-      PRJNA1075730: ARG
-      PRJEB64126: ATLASEA
-      PRJNA1098052: AVI
-      PRJNA545868: B10K
-      PRJNA489245: BAT1K
-      PRJNA923301: BEENOME100
-      PRJNA1075696: BIOPLATFORMS
-      PRJNA707235: CAL-EBP
-      PRJNA813333: CANBP
-      PRJNA706690: CANSEQ150
-      PRJEB49670: CBP
-      PRJNA720569: CCGP
-      PRJNA1020146: CGP
-      PRJNA1157211: DBG
-      PRJEB40665: DTOL
-      PRJNA512907: DNAZOO
-      PRJEB65317: EBPN
-      PRJNA712951: ENDEMIXIT
-      PRJEB43510: ERGA
-      PRJEB61747: ERGA-BGE
-      PRJEB49197: ERGA-CH
-      PRJEB47820: ERGA-PIL
-      PRJEB66264: ERGA-COM
-      PRJNA393850: EUROFISH
-      PRJNA1098046: FFI
-      PRJNA1098053: FISH
-      PRJNA1075727: GAP
-      PRJNA1180976: GBB
-      PRJNA1075702: GBR
-      PRJNA649812: GIGA
-      PRJNA163993: i5K
-      PRJNA844590: ILEBP
-      PRJNA1098055: IPM
-      PRJNA948806: LMGP
-      PRJNA706923: LOEWE-TBG
-      PRJNA758215: METAINVERT
-      PRJNA1046164: OG
-      PRJNA1075707: OMG
-      PRJNA1098054: PP
-      PRJNA785018: PRGP
-      PRJEB71705: PSYCHE
-      PRJNA707598: SQUALOMIX
-      PRJNA1075750: TSI
-      PRJNA489243: VGP
-      PRJEB96280: WA
-      PRJNA955268: YGG
-      PRJNA312960: ZOONOMIA
+      - ","
+    # translate:
+    #   PRJNA533106: EBP
+    #   PRJEB33226: 25GP
+    #   PRJEB81973: 959NG
+    #   PRJNA1245457: 1000GCH
+    #   PRJEB80366: AEGIS
+    #   PRJNA811786: AFRICABP
+    #   PRJNA555319: AG100PEST
+    #   PRJEB51690: ANOPHELES
+    #   PRJEB43743: ASG
+    #   PRJNA1075730: ARG
+    #   PRJEB64126: ATLASEA
+    #   PRJNA1098052: AVI
+    #   PRJNA545868: B10K
+    #   PRJNA489245: BAT1K
+    #   PRJNA923301: BEENOME100
+    #   PRJNA1075696: BIOPLATFORMS
+    #   PRJNA707235: CAL-EBP
+    #   PRJNA813333: CANBP
+    #   PRJNA706690: CANSEQ150
+    #   PRJEB49670: CBP
+    #   PRJNA720569: CCGP
+    #   PRJNA1020146: CGP
+    #   PRJNA1157211: DBG
+    #   PRJEB40665: DTOL
+    #   PRJNA512907: DNAZOO
+    #   PRJEB65317: EBPN
+    #   PRJNA712951: ENDEMIXIT
+    #   PRJEB43510: ERGA
+    #   PRJEB61747: ERGA-BGE
+    #   PRJEB49197: ERGA-CH
+    #   PRJEB47820: ERGA-PIL
+    #   PRJEB66264: ERGA-COM
+    #   PRJNA768423: EUROFISH
+    #   PRJNA1098046: FFI
+    #   PRJNA1098053: FISH
+    #   PRJNA1075727: GAP
+    #   PRJNA1180976: GBB
+    #   PRJNA1075702: GBR
+    #   PRJNA649812: GIGA
+    #   PRJNA163993: i5K
+    #   PRJNA844590: ILEBP
+    #   PRJNA1513982: INCT-GB
+    #   PRJNA1098055: IPM
+    #   PRJNA948806: LMGP
+    #   PRJNA706923: LOEWE-TBG
+    #   PRJNA758215: METAINVERT
+    #   PRJNA1046164: OG
+    #   PRJNA1075707: OMG
+    #   PRJNA1098054: PP
+    #   PRJNA785018: PRGP
+    #   PRJEB71705: PSYCHE
+    #   PRJNA707598: SQUALOMIX
+    #   PRJNA1075750: TSI
+    #   PRJNA489243: VGP
+    #   PRJEB96280: WA
+    #   PRJNA955268: YGG
+    #   PRJNA312960: ZOONOMIA
   insdc_open:
     display_group: sequencing_status
-    header: bioProjectAccession
+    header: projectAcronym
     separator:
-      - ;
-    translate:
-      PRJNA533106: EBP
-      PRJEB33226: 25GP
-      PRJEB81973: 959NG
-      PRJNA1245457: 1000GCH
-      PRJEB80366: AEGIS
-      PRJNA811786: AFRICABP
-      PRJNA555319: AG100PEST
-      PRJEB51690: ANOPHELES
-      PRJEB43743: ASG
-      PRJNA1075730: ARG
-      PRJEB64126: ATLASEA
-      PRJNA1098052: AVI
-      PRJNA545868: B10K
-      PRJNA489245: BAT1K
-      PRJNA923301: BEENOME100
-      PRJNA1075696: BIOPLATFORMS
-      PRJNA707235: CAL-EBP
-      PRJNA813333: CANBP
-      PRJNA706690: CANSEQ150
-      PRJEB49670: CBP
-      PRJNA720569: CCGP
-      PRJNA1020146: CGP
-      PRJNA1157211: DBG
-      PRJEB40665: DTOL
-      PRJNA512907: DNAZOO
-      PRJEB65317: EBPN
-      PRJNA712951: ENDEMIXIT
-      PRJEB43510: ERGA
-      PRJEB61747: ERGA-BGE
-      PRJEB49197: ERGA-CH
-      PRJEB47820: ERGA-PIL
-      PRJEB66264: ERGA-COM
-      PRJNA393850: EUROFISH
-      PRJNA1098046: FFI
-      PRJNA1098053: FISH
-      PRJNA1075727: GAP
-      PRJNA1180976: GBB
-      PRJNA1075702: GBR
-      PRJNA649812: GIGA
-      PRJNA163993: i5K
-      PRJNA844590: ILEBP
-      PRJNA1098055: IPM
-      PRJNA948806: LMGP
-      PRJNA706923: LOEWE-TBG
-      PRJNA758215: METAINVERT
-      PRJNA1046164: OG
-      PRJNA1075707: OMG
-      PRJNA1098054: PP
-      PRJNA785018: PRGP
-      PRJEB71705: PSYCHE
-      PRJNA707598: SQUALOMIX
-      PRJNA1075750: TSI
-      PRJEB96280: WA
-      PRJNA489243: VGP
-      PRJNA955268: YGG
-      PRJNA312960: ZOONOMIA
+      - ","
+    # translate:
+    #   PRJNA533106: EBP
+    #   PRJEB33226: 25GP
+    #   PRJEB81973: 959NG
+    #   PRJNA1245457: 1000GCH
+    #   PRJEB80366: AEGIS
+    #   PRJNA811786: AFRICABP
+    #   PRJNA555319: AG100PEST
+    #   PRJEB51690: ANOPHELES
+    #   PRJEB43743: ASG
+    #   PRJNA1075730: ARG
+    #   PRJEB64126: ATLASEA
+    #   PRJNA1098052: AVI
+    #   PRJNA545868: B10K
+    #   PRJNA489245: BAT1K
+    #   PRJNA923301: BEENOME100
+    #   PRJNA1075696: BIOPLATFORMS
+    #   PRJNA707235: CAL-EBP
+    #   PRJNA813333: CANBP
+    #   PRJNA706690: CANSEQ150
+    #   PRJEB49670: CBP
+    #   PRJNA720569: CCGP
+    #   PRJNA1020146: CGP
+    #   PRJNA1157211: DBG
+    #   PRJEB40665: DTOL
+    #   PRJNA512907: DNAZOO
+    #   PRJEB65317: EBPN
+    #   PRJNA712951: ENDEMIXIT
+    #   PRJEB43510: ERGA
+    #   PRJEB61747: ERGA-BGE
+    #   PRJEB49197: ERGA-CH
+    #   PRJEB47820: ERGA-PIL
+    #   PRJEB66264: ERGA-COM
+    #   PRJNA768423: EUROFISH
+    #   PRJNA1098046: FFI
+    #   PRJNA1098053: FISH
+    #   PRJNA1075727: GAP
+    #   PRJNA1180976: GBB
+    #   PRJNA1075702: GBR
+    #   PRJNA649812: GIGA
+    #   PRJNA163993: i5K
+    #   PRJNA844590: ILEBP
+    #   PRJNA1098055: IPM
+    #   PRJNA948806: LMGP
+    #   PRJNA706923: LOEWE-TBG
+    #   PRJNA758215: METAINVERT
+    #   PRJNA1046164: OG
+    #   PRJNA1075707: OMG
+    #   PRJNA1098054: PP
+    #   PRJNA785018: PRGP
+    #   PRJEB71705: PSYCHE
+    #   PRJNA707598: SQUALOMIX
+    #   PRJNA1075750: TSI
+    #   PRJEB96280: WA
+    #   PRJNA489243: VGP
+    #   PRJNA955268: YGG
+    #   PRJNA312960: ZOONOMIA
   sequencing_status_ebp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA533106: insdc_open
   sequencing_status_1000gch:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1245457: insdc_open
   sequencing_status_25gp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB33226: insdc_open
   sequencing_status_959ng:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB81973: insdc_open
   sequencing_status_aegis:
@@ -165,350 +166,357 @@ attributes:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB80366: insdc_open
   sequencing_status_africabp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA811786: insdc_open
   sequencing_status_ag100pest:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA555319: insdc_open
   sequencing_status_anopheles:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB51690: insdc_open
   sequencing_status_asg:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB43743: insdc_open
   sequencing_status_arg:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075730: insdc_open
   sequencing_status_atlasea:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB64126: insdc_open
   sequencing_status_avi:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1098052: insdc_open
   sequencing_status_b10k:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA545868: insdc_open
   sequencing_status_bat1k:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA489245: insdc_open
   sequencing_status_beenome100:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA923301: insdc_open
   sequencing_status_bioplatforms:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075696: insdc_open
   sequencing_status_canbp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA813333: insdc_open
   sequencing_status_canseq150:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA706690: insdc_open
   sequencing_status_cbp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB49670: insdc_open
   sequencing_status_ccgp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA720569: insdc_open
   sequencing_status_cgp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1020146: insdc_open
   sequencing_status_dgb:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1157211: insdc_open
   sequencing_status_dtol:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB40665: insdc_open
   sequencing_status_dnazoo:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA512907: insdc_open
   sequencing_status_ebpn:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB65317: insdc_open
   sequencing_status_endemixit:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA712951: insdc_open
   sequencing_status_erga:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB43510: insdc_open
   sequencing_status_erga-bge:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB61747: insdc_open
   sequencing_status_erga-ch:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB49197: insdc_open
   sequencing_status_erga-com:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB66264: insdc_open
   sequencing_status_erga-pil:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB47820: insdc_open
   sequencing_status_eurofish:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
-      PRJNA393850: insdc_open
+      PRJNA768423: insdc_open
   sequencing_status_ffi:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1098046: insdc_open
   sequencing_status_fish:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1098053: insdc_open
   sequencing_status_gap:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075727: insdc_open
   sequencing_status_gbb:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1180976: insdc_open
   sequencing_status_giga:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA649812: insdc_open
   sequencing_status_gbr:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075702: insdc_open
   sequencing_status_i5k:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA163993: insdc_open
   sequencing_status_ilebp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA844590: insdc_open
+  sequencing_status_inct-gb:
+    display_group: sequencing_status
+    header: bioProjectAccession
+    separator:
+      - ","
+    translate:
+      PRJNA1513982: insdc_open
   sequencing_status_ipm:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1098055: insdc_open
   sequencing_status_loewe-tbg:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA706923: insdc_open
   sequencing_status_metainvert:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA758215: insdc_open
   sequencing_status_og:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1046164: insdc_open
   sequencing_status_omg:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075707: insdc_open
   sequencing_status_pp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1098054: insdc_open
   sequencing_status_prgp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA785018: insdc_open
   sequencing_status_psyche:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB71705: insdc_open
   sequencing_status_squalomix:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA707598: insdc_open
   sequencing_status_tsi:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA1075750: insdc_open
   sequencing_status_vgp:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA489243: insdc_open
   sequencing_status_wa:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJEB96280: insdc_open
   sequencing_status_ygg:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA955268: insdc_open
   sequencing_status_zoonomia:
     display_group: sequencing_status
     header: bioProjectAccession
     separator:
-      - ;
+      - ","
     translate:
       PRJNA312960: insdc_open
 file:
