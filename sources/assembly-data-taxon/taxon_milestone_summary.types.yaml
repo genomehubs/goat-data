@@ -15,14 +15,14 @@ attributes:
   #   summary:
   #     - list
   #   type: keyword
-  # first_assembly_by_ebp_date:
-  #   header: first_ebp_assembly_date
-  #   description: The date of the first assembly for the taxon by an EBP affiliate.
-  #   display_level: 2
-  #   display_name: First assembly by EBP date
-  #   summary:
-  #     - min
-  #   type: date
+  first_assembly_by_ebp_date:
+    header: first_ebp_assembly_date
+    description: The date of the first assembly for the taxon by an EBP affiliate.
+    display_level: 2
+    display_name: First assembly by EBP date
+    summary:
+      - min
+    type: date
   # first_assembly_by_ebp_accession:
   #   header: first_ebp_assembly_accession
   #   description: The accession number of the first assembly for the taxon by an EBP affiliate.
@@ -47,14 +47,14 @@ attributes:
   #   summary:
   #     - list
   #   type: keyword
-  # first_ebp_standard_by_ebp_date:
-  #   header: first_ebp_metric_date
-  #   description: The date of the first assembly by an EBP affiliate for the taxon to meet the EBP assembly standard.
-  #   display_level: 2
-  #   display_name: First EBP standard by EBP date
-  #   summary:
-  #     - min
-  #   type: date
+  first_ebp_standard_by_ebp_date:
+    header: first_ebp_metric_date
+    description: The date of the first assembly by an EBP affiliate for the taxon to meet the EBP assembly standard.
+    display_level: 2
+    display_name: First EBP standard by EBP date
+    summary:
+      - min
+    type: date
   # first_ebp_standard_by_ebp_accession:
   #   header: first_ebp_metric_accession
   #   description: The accession number of the first assembly by an EBP affiliate for the taxon to meet the EBP assembly standard.
