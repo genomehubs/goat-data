@@ -1,12 +1,13 @@
 file:
   format: tsv
   header: true
-#  comment: "#"
+  #  comment: "#"
+
   name: INCT-GB_expanded.tsv
   source: Declared Target List - INCT-GB
   source_description: Declared Status Lists -INCT-GB - live spreadsheet
   source_contact: Eduardo Eizirik, PUCRS
-  source_date: "2026-07-24"
+  source_date: "2026-12-12"
   needs:
     - ATTR_seq_status_project.types.yaml
     - ATTR_status_lists.types.yaml
