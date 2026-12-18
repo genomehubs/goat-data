@@ -20,8 +20,10 @@ jobs:
     runs-on: [self-hosted, runner1]
     steps:
       - name: rsync production snapshot to sanger lustre
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          s3cmd sync -v --delete-removed /volumes/docker/snapshots/production/production-${{ inputs.release }}/ s3://goat/snapshots/production-${{ inputs.release }}/
+          s3cmd sync -v --delete-removed /volumes/docker/snapshots/production/production-"$INPUT_RELEASE"/ s3://goat/snapshots/production-"$INPUT_RELEASE"/
           s3cmd sync -v --delete-removed --cache-file /volumes/docker/resources/files_s3cmd_sync_cache /volumes/docker/resources/files/ s3://goat/resources/files/
           /home/ubuntu/scripts/clean_goat_data.sh -d /volumes/docker/snapshots/production -r -p -k 1
           /home/ubuntu/scripts/clean_goat_data_s3.sh -m -r
@@ -30,18 +32,20 @@ jobs:
     runs-on: [self-hosted, runner2]
     steps:
       - name: ssh prod and restore
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
           ssh tol-goat-prod-run1 "
-          curl -s -X DELETE 'es1:9200/*--${{ inputs.release }}'
-          curl -s -X PUT 'es1:9200/_snapshot/production-${{ inputs.release }}' \
+          curl -s -X DELETE 'es1:9200/*--$INPUT_RELEASE'
+          curl -s -X PUT 'es1:9200/_snapshot/production-$INPUT_RELEASE' \
             -H 'Content-Type: application/json' \
-            -d' { \"type\": \"fs\", \"settings\": { \"location\": \"/usr/share/elasticsearch/snapshots/production/production-${{ inputs.release }}\" } }'
-          curl -s -X POST 'es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_analysis_file/_restore?wait_for_completion=true&pretty' \
+            -d' { \"type\": \"fs\", \"settings\": { \"location\": \"/usr/share/elasticsearch/snapshots/production/production-$INPUT_RELEASE\" } }'
+          curl -s -X POST 'es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_analysis_file/_restore?wait_for_completion=true&pretty' \
             -H 'Content-Type: application/json' \
-            -d' { \"indices\": \"*--${{ inputs.release }}\", \"ignore_unavailable\": true, \"include_global_state\": false, \"include_aliases\": false}'
-          curl -s -X POST 'es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill/_restore?wait_for_completion=true&pretty' \
+            -d' { \"indices\": \"*--$INPUT_RELEASE\", \"ignore_unavailable\": true, \"include_global_state\": false, \"include_aliases\": false}'
+          curl -s -X POST 'es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill/_restore?wait_for_completion=true&pretty' \
             -H 'Content-Type: application/json' \
-            -d' { \"indices\": \"*--${{ inputs.release }}\", \"ignore_unavailable\": true, \"include_global_state\": false, \"include_aliases\": false}'
+            -d' { \"indices\": \"*--$INPUT_RELEASE\", \"ignore_unavailable\": true, \"include_global_state\": false, \"include_aliases\": false}'
           "
 
   # disable merge changes to prevent automatic merging of release branches into main
@@ -72,10 +76,12 @@ jobs:
           done
 
       - name: Copy releases/${{ inputs.release }} -> sources
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          s3cmd ls s3://goat/releases/${{ inputs.release }} --recursive | awk '{print $NF}' | \
+          s3cmd ls s3://goat/releases/"$INPUT_RELEASE" --recursive | awk '{print $NF}' | \
           while read FILE; do
-            s3cmd cp $FILE ${FILE/releases\/${{ inputs.release }}/sources}
+            s3cmd cp $FILE ${FILE/releases\/"$INPUT_RELEASE"/sources}
           done
 
   restart-goat:
@@ -84,9 +90,12 @@ jobs:
       - restore-on-prod
     steps:
       - name: Restart goat web service
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
         run: |
           ssh tol-goat-prod-run1 "
-          export RELEASE=${{ inputs.release }} DOCKERVERSION=${{ inputs.dockerversion }}
+          export RELEASE=$INPUT_RELEASE DOCKERVERSION=$INPUT_DOCKERVERSION
           bash update.sh
           "
 
@@ -96,5 +105,7 @@ jobs:
       - restore-on-prod
     steps:
       - name: delete RELEASE indexes
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -X DELETE es1:9200/*-${{ inputs.release }}
+          curl -X DELETE es1:9200/*-"$INPUT_RELEASE"

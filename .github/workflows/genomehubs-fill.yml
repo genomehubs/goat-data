@@ -20,18 +20,23 @@ jobs:
     runs-on: [self-hosted, runner1]
     steps:
       - name: Restore initassembly_otttolids_gensizekaryo_reglegbtkasm_status snapshot
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}"
-          curl -s -X POST   "es1:9200/_snapshot/current/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status/_restore?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/assembly*$INPUT_RELEASE,attributes*$INPUT_RELEASE,feature*$INPUT_RELEASE,identifiers*$INPUT_RELEASE,sample*$INPUT_RELEASE,taxon-*$INPUT_RELEASE"
+          curl -s -X POST   "es1:9200/_snapshot/current/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status/_restore?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}" }'
+            -d' { "indices": "assembly*'"$INPUT_RELEASE"',attributes*'"$INPUT_RELEASE"',feature*'"$INPUT_RELEASE"',identifiers*'"$INPUT_RELEASE"',sample*'"$INPUT_RELEASE"',taxon-*'"$INPUT_RELEASE"'" }'
 
       - name: Run genomehubs fill
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
         run: |
-          yq '.common.hub.version="${{ inputs.release }}"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
+          yq '.common.hub.version="'"$INPUT_RELEASE"'"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
           docker run --rm --network=host --user root \
             -v `pwd`/sources:/genomehubs/sources \
-            genomehubs/genomehubs:${{ inputs.dockerversion }} bash -c \
+            genomehubs/genomehubs:"$INPUT_DOCKERVERSION" bash -c \
               "genomehubs fill \
                 --es-host es1:9200 \
                 --taxonomy-source ncbi \
@@ -40,15 +45,19 @@ jobs:
                 --traverse-infer-both"
 
       - name: Snapshot fill
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/_snapshot/current/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
-          curl -s -X PUT    "es1:9200/_snapshot/current/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/_snapshot/current/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
+          curl -s -X PUT    "es1:9200/_snapshot/current/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$INPUT_RELEASE"',attributes*'"$INPUT_RELEASE"',feature*'"$INPUT_RELEASE"',identifiers*'"$INPUT_RELEASE"',sample*'"$INPUT_RELEASE"',taxon-*'"$INPUT_RELEASE"'", "include_global_state":false}'
 
       - name: Snapshot final fill to production-RELEASE
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
-          curl -s -X PUT    "es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
+          curl -s -X PUT    "es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$INPUT_RELEASE"',attributes*'"$INPUT_RELEASE"',feature*'"$INPUT_RELEASE"',identifiers*'"$INPUT_RELEASE"',sample*'"$INPUT_RELEASE"',taxon-*'"$INPUT_RELEASE"'", "include_global_state":false}'

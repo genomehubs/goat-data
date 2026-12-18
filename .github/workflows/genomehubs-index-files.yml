@@ -20,8 +20,10 @@ jobs:
     runs-on: [self-hosted, runner2]
     steps:
       - name: Restore analysis_file snapshot
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/analysis--${{ inputs.release }},file--${{ inputs.release }}"
+          curl -s -X DELETE "es1:9200/analysis--$INPUT_RELEASE,file--$INPUT_RELEASE"
           curl -s -X POST "es1:9200/_snapshot/latest/analysis_file/_restore?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
             -d' {
@@ -29,58 +31,75 @@ jobs:
               "include_global_state": false,
               "include_aliases": false,
               "rename_pattern" : "--goat--202.*",
-              "rename_replacement" : "--goat--${{ inputs.release }}"
+              "rename_replacement" : "--goat--'"$INPUT_RELEASE"'"
               }'
 
       - name: Collect extra analysis and files compared to sources
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          mkdir -p ${{ inputs.resources }}/btk/btk_files_extra
+          mkdir -p "$INPUT_RESOURCES"/btk/btk_files_extra
           diff \
-            <(cat ${{ inputs.resources }}/btk/btk.files.yaml | paste - - - - - - - - - - - - - - -) \
+            <(cat "$INPUT_RESOURCES"/btk/btk.files.yaml | paste - - - - - - - - - - - - - - -) \
             <(curl -Ls https://github.com/genomehubs/goat-data/raw/main/sources/btk/btk.files.yaml 2>/dev/null | paste - - - - - - - - - - - - - - -) \
           | perl -lne 'if (/^< /) { s/^< //; s/\t/\n/g; print}' \
-          > ${{ inputs.resources }}/btk/btk_files_extra/btk.files.yaml
+          > "$INPUT_RESOURCES"/btk/btk_files_extra/btk.files.yaml
 
       - name: Temporarily treat all files as extra
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          cp ${{ inputs.resources }}/btk/btk.files.yaml ${{ inputs.resources }}/btk/btk_files_extra/btk.files.yaml
+          cp "$INPUT_RESOURCES"/btk/btk.files.yaml "$INPUT_RESOURCES"/btk/btk_files_extra/btk.files.yaml
 
       - name: genomehubs index extra btk files
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
         run: |
-          yq '.common.hub.version="${{ inputs.release }}"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
+          yq '.common.hub.version="'"$INPUT_RELEASE"'"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
           docker run --rm --network=host \
             -v `pwd`/sources:/genomehubs/sources \
             -v /volumes/docker/resources:/genomehubs/resources \
-            -v ${{ inputs.resources }}/btk:/genomehubs/btk \
-            genomehubs/genomehubs:${{ inputs.dockerversion }} bash -c \
+            -v "$INPUT_RESOURCES"/btk:/genomehubs/btk \
+            genomehubs/genomehubs:"$INPUT_DOCKERVERSION" bash -c \
               "genomehubs index \
                 --es-host es1:9200 \
                 --taxonomy-source ncbi \
                 --config-file sources/goat.yaml \
                 --file-metadata btk/btk_files_extra/btk.files.yaml"
-          rm -r ${{ inputs.resources }}/btk/btk_files_extra
+          rm -r "$INPUT_RESOURCES"/btk/btk_files_extra
 
       - name: Move btk files to s3 release directory
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          s3cmd put setacl --acl-public ${{ inputs.resources }}/btk/btk.files.yaml s3://goat/releases/${{ inputs.release }}/btk/btk.files.yaml
+          s3cmd put setacl --acl-public "$INPUT_RESOURCES"/btk/btk.files.yaml s3://goat/releases/"$INPUT_RELEASE"/btk/btk.files.yaml
 
       - name: Snapshot RELEASE analysis_file
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/_snapshot/current/${{ inputs.release }}_analysis_file" || exit 0
-          curl -s -X PUT    "es1:9200/_snapshot/current/${{ inputs.release }}_analysis_file?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/_snapshot/current/${INPUT_RELEASE}_analysis_file" || exit 0
+          curl -s -X PUT    "es1:9200/_snapshot/current/${INPUT_RELEASE}_analysis_file?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "analysis-*${{ inputs.release }},file-*"${{ inputs.release }}, "include_global_state":false}'
+            -d' { "indices": "analysis-*'"$INPUT_RELEASE"',file-*"'"$INPUT_RELEASE"', "include_global_state":false}'
 
       - name: Snapshot latest BACKUP analysis_file
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
           curl -s -X DELETE "es1:9200/_snapshot/latest/analysis_file" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/latest/analysis_file?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "analysis-*${{ inputs.release }},file-*"${{ inputs.release }}, "include_global_state":false}'
+            -d' { "indices": "analysis-*'"$INPUT_RELEASE"',file-*"'"$INPUT_RELEASE"', "include_global_state":false}'
 
       - name: Snapshot files to production-RELEASE
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_analysis_file" || exit 0
-          curl -s -X PUT    "es1:9200/_snapshot/production-${{ inputs.release }}/${{ inputs.release }}_analysis_file?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_analysis_file" || exit 0
+          curl -s -X PUT    "es1:9200/_snapshot/production-$INPUT_RELEASE/${INPUT_RELEASE}_analysis_file?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "analysis-*${{ inputs.release }},file-*${{ inputs.release }}", "include_global_state":false}'
+            -d' { "indices": "analysis-*'"$INPUT_RELEASE"',file-*'"$INPUT_RELEASE"'", "include_global_state":false}'

@@ -21,7 +21,9 @@ jobs:
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
 
       - name: Get from jgi api
-        run: python3 ./scripts/jgi_to_tsv.py ${{ secrets.JGI_OFFLINE_TOKEN }} > ./sources/status_lists/jgi.tsv
+        env:
+          SECRET_JGI_OFFLINE_TOKEN: ${{ secrets.JGI_OFFLINE_TOKEN }}
+        run: python3 ./scripts/jgi_to_tsv.py "$SECRET_JGI_OFFLINE_TOKEN" > ./sources/status_lists/jgi.tsv
 
       - name: Commit files in branch
         run: |

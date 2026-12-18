@@ -139,12 +139,17 @@ jobs:
           ref: ${{ env.RELEASE }}
 
       - name: Get from nhm and vgl and STS APIs
+        env:
+          SECRET_STS_AUTHORIZATION_KEY: ${{ secrets.STS_AUTHORIZATION_KEY }}
+          SECRET_JGI_OFFLINE_TOKEN: ${{ secrets.JGI_OFFLINE_TOKEN }}
         run: |
-          python3 ./scripts/api_to_tsv.py ${{ secrets.STS_AUTHORIZATION_KEY }} ${{ secrets.JGI_OFFLINE_TOKEN }}
+          python3 ./scripts/api_to_tsv.py "$SECRET_STS_AUTHORIZATION_KEY" "$SECRET_JGI_OFFLINE_TOKEN"
 
       - name: Get Schema 2.5 status files
+        env:
+          SECRET_ORIGINAL2_5_SCHEMA: ${{ secrets.ORIGINAL2_5_SCHEMA }}
         run: |
-          python3 ./scripts/import_status.py "${{ secrets.ORIGINAL2_5_SCHEMA }}"
+          python3 ./scripts/import_status.py "$SECRET_ORIGINAL2_5_SCHEMA"
 
       - name: process nhm tsv
         run: |
@@ -163,7 +168,9 @@ jobs:
           ' ./sources/status_lists/vgp.tsv
 
       - name: Get from jgi api
-        run: python3 ./scripts/jgi_to_tsv.py ${{ secrets.JGI_OFFLINE_TOKEN }} > ./sources/status_lists/jgi_1kfg.tsv
+        env:
+          SECRET_JGI_OFFLINE_TOKEN: ${{ secrets.JGI_OFFLINE_TOKEN }}
+        run: python3 ./scripts/jgi_to_tsv.py "$SECRET_JGI_OFFLINE_TOKEN" > ./sources/status_lists/jgi_1kfg.tsv
 
       - name: Get from googlesheets (Kew, DTOL Assembly Informatics, Aus Genome Status Bioplatforms)
         run: |
@@ -294,13 +301,13 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
       - name: Snapshot latest BACKUP initassembly
         run: |
           curl -s -X DELETE "es1:9200/_snapshot/latest/initassembly" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/latest/initassembly?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
   genomehubs_index_attributes:
     permissions:
@@ -347,7 +354,7 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
       - name: genomehubs index taxon genomesizekaryotype
         run: |
@@ -365,7 +372,7 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
       - name: genomehubs index taxon regional_lists
         run: |
@@ -426,7 +433,7 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
       - name: genomehubs index taxon lineages
         run: |
@@ -465,7 +472,7 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
       - name: Commit files in branch
         run: |
@@ -577,14 +584,14 @@ jobs:
           curl -s -X DELETE "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/current/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
       - name: Snapshot final fill to production-$RELEASE
         run: |
           curl -s -X DELETE "es1:9200/_snapshot/production-${RELEASE}/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/production-${RELEASE}/${RELEASE}_initassembly_otttolids_gensizekaryo_reglegbtkasm_status_fill?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$RELEASE"',attributes*'"$RELEASE"',feature*'"$RELEASE"',identifiers*'"$RELEASE"',sample*'"$RELEASE"',taxon*'"$RELEASE"'", "include_global_state":false}'
 
   rsync_to_lustre:
     needs:

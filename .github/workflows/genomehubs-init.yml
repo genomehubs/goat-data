@@ -37,10 +37,12 @@ jobs:
             -d' { "type": "fs", "settings": { "location": "/usr/share/elasticsearch/snapshots/latest" } }' || exit 0
 
       - name: Create production RELEASE snapshot repo if it doesn't exist
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X PUT "es1:9200/_snapshot/production-${{ inputs.release }}" \
+          curl -s -X PUT "es1:9200/_snapshot/production-$INPUT_RELEASE" \
             -H 'Content-Type: application/json' \
-            -d' { "type": "fs", "settings": { "location": "/usr/share/elasticsearch/snapshots/production/production-${{ inputs.release }}" } }' || exit 0
+            -d' { "type": "fs", "settings": { "location": "/usr/share/elasticsearch/snapshots/production/production-'"$INPUT_RELEASE"'" } }' || exit 0
 
       - name: Delete existing indices and snapshots
         # needed to avoid running out of space when runs fail
@@ -54,22 +56,29 @@ jobs:
       - prepare-snapshots
     steps:
       - name: Update version in config
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          yq '.common.hub.version="${{ inputs.release }}"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
+          yq '.common.hub.version="'"$INPUT_RELEASE"'"' sources/goat.yaml > sources/goat.yaml.tmp && mv sources/goat.yaml.tmp sources/goat.yaml
 
       # Commented out for updated taxonomy import
       # - name: sort ENA extra JSONL
       #   run: |
       #     gunzip -c ${{ inputs.resources }}/ena-taxonomy/ena-taxonomy.extra.jsonl.gz | jq -s 'sort_by(.lineage)' | jq -c '.[]' | gzip -c > ${{ inputs.resources }}/ena-taxonomy/ena-taxonomy.extra.sorted.jsonl.gz
       - name: unzip GenomeHubs taxonomy
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          gunzip -c ${{ inputs.resources }}/genomehubs-taxonomy/nodes.jsonl.gz > ${{ inputs.resources }}/genomehubs-taxonomy/nodes.jsonl
+          gunzip -c "$INPUT_RESOURCES"/genomehubs-taxonomy/nodes.jsonl.gz > "$INPUT_RESOURCES"/genomehubs-taxonomy/nodes.jsonl
       - name: Run genomehubs init
+        env:
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
           docker run --rm --network=host \
             -v `pwd`/sources:/genomehubs/sources \
-            -v ${{ inputs.resources }}:/genomehubs/resources \
-            genomehubs/genomehubs:${{ inputs.dockerversion }} bash -c \
+            -v "$INPUT_RESOURCES":/genomehubs/resources \
+            genomehubs/genomehubs:"$INPUT_DOCKERVERSION" bash -c \
               "genomehubs init \
                 --es-host es1:9200 \
                 --taxonomy-source ncbi \
@@ -79,25 +88,33 @@ jobs:
         # --taxonomy-jsonl resources/ena-taxonomy/ena-taxonomy.extra.sorted.jsonl.gz \
 
       - name: Delete unzipped GenomeHubs taxonomy
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          rm ${{ inputs.resources }}/genomehubs-taxonomy/nodes.jsonl
+          rm "$INPUT_RESOURCES"/genomehubs-taxonomy/nodes.jsonl
 
       - name: Add ES index.mapping.nested_objects.limit 1000000
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X PUT "es1:9200/taxon--ncbi--goat--${{ inputs.release }}/_settings" \
+          curl -s -X PUT "es1:9200/taxon--ncbi--goat--$INPUT_RELEASE/_settings" \
           -H 'Content-Type: application/json' \
           -d '{ "index.mapping.nested_objects.limit" : 1000000 }'
 
       - name: Snapshot RELEASE init
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
-          curl -s -X DELETE "es1:9200/_snapshot/current/${{ inputs.release }}_init" || exit 0
-          curl -s -X PUT    "es1:9200/_snapshot/current/${{ inputs.release }}_init?wait_for_completion=true&pretty" \
+          curl -s -X DELETE "es1:9200/_snapshot/current/${INPUT_RELEASE}_init" || exit 0
+          curl -s -X PUT    "es1:9200/_snapshot/current/${INPUT_RELEASE}_init?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$INPUT_RELEASE"',attributes*'"$INPUT_RELEASE"',feature*'"$INPUT_RELEASE"',identifiers*'"$INPUT_RELEASE"',sample*'"$INPUT_RELEASE"',taxon-*'"$INPUT_RELEASE"'", "include_global_state":false}'
 
       - name: Snapshot latest BACKUP init
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
           curl -s -X DELETE "es1:9200/_snapshot/latest/init" || exit 0
           curl -s -X PUT    "es1:9200/_snapshot/latest/init?wait_for_completion=true&pretty" \
             -H 'Content-Type: application/json' \
-            -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}", "include_global_state":false}'
+            -d' { "indices": "assembly*'"$INPUT_RELEASE"',attributes*'"$INPUT_RELEASE"',feature*'"$INPUT_RELEASE"',identifiers*'"$INPUT_RELEASE"',sample*'"$INPUT_RELEASE"',taxon-*'"$INPUT_RELEASE"'", "include_global_state":false}'

@@ -28,10 +28,12 @@ jobs:
             resources: ${{ env.RESOURCES }}
         steps:
             - name: Echo variables
+              env:
+                INPUT_RELEASE: ${{ inputs.release }}
               run: |
-                  echo "dockerversion=${{ env.DOCKERVERSION }}"
-                  echo "release=${{ inputs.release }}"
-                  echo "resources=${{ env.RESOURCES }}"
+                  echo "dockerversion=$DOCKERVERSION"
+                  echo "release=$INPUT_RELEASE"
+                  echo "resources=$RESOURCES"
 
     fetch-dockers:
         runs-on: [self-hosted, runner2]
@@ -39,8 +41,8 @@ jobs:
             - name: Get dockers
               run: |
                   docker system prune -f
-                  docker pull genomehubs/genomehubs:${{ env.DOCKERVERSION }}
-                  docker pull genomehubs/genomehubs-test:${{ env.DOCKERVERSION }}
+                  docker pull genomehubs/genomehubs:"$DOCKERVERSION"
+                  docker pull genomehubs/genomehubs-test:"$DOCKERVERSION"
                   docker run --rm genomehubs/genomehubs sh -c 'echo $CONTAINER_VERSION'
 
     run-tests:

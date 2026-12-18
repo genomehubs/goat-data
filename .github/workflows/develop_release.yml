@@ -130,7 +130,9 @@ jobs:
           ' > ./sources/status_lists/nhm.tsv
 
       - name: Get from sts api
-        run: python3 ./scripts/sts_to_tsv.py ${{ secrets.STS_AUTHORIZATION_KEY }} > ./sources/status_lists/sts.tsv
+        env:
+          SECRET_STS_AUTHORIZATION_KEY: ${{ secrets.STS_AUTHORIZATION_KEY }}
+        run: python3 ./scripts/sts_to_tsv.py "$SECRET_STS_AUTHORIZATION_KEY" > ./sources/status_lists/sts.tsv
 
       - name: Get from vgp yaml
         run: |

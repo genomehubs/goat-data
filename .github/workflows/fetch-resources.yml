@@ -74,13 +74,14 @@ jobs:
         run: |
           CMD="docker run --rm --network=host \
           -v \$(pwd):/genomehubs/tmp \
-          genomehubs/genomehubs:${{ inputs.dockerversion }} bash -c \
+          genomehubs/genomehubs:$INPUT_DOCKERVERSION bash -c \
             \"genomehubs parse \
               --btk --btk-root Eukaryota --outfile tmp/btk.tsv.gz\"" \
           ./scripts/update-resources/fetch-or-fallback.sh
         env:
           FALLBACK: s3://goat/resources/btk/btk.tsv.gz,s3://goat/resources/btk/btk.files.yaml
           RESOURCES: ${{ inputs.resources }}/btk
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
 
   # Commented out for updated taxonomy import
   # fetch-ncbi-taxdump:
@@ -102,9 +103,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch GenomeHubs taxonomy
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          mkdir -p ${{ inputs.resources }}/genomehubs-taxonomy && \
-          curl -sL https://goat.cog.sanger.ac.uk/resources/taxonomy/genomehubs/eukaryota/nodes.jsonl.gz -o ${{ inputs.resources }}/genomehubs-taxonomy/nodes.jsonl.gz
+          mkdir -p "$INPUT_RESOURCES"/genomehubs-taxonomy && \
+          curl -sL https://goat.cog.sanger.ac.uk/resources/taxonomy/genomehubs/eukaryota/nodes.jsonl.gz -o "$INPUT_RESOURCES"/genomehubs-taxonomy/nodes.jsonl.gz
 
   # commented out for updated refseq update
   # fetch-refseq-organelles:
@@ -157,10 +160,13 @@ jobs:
         # - nhm.tsv
         # - sts.tsv
         # - vgp.tsv
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          SECRET_STS_AUTHORIZATION_KEY: ${{ secrets.STS_AUTHORIZATION_KEY }}
         run: |
-          rm -rf ${{ inputs.resources }}/status-lists/tmp
-          mkdir -p ${{ inputs.resources }}/status-lists/tmp
-          python3 ./scripts/api/api_to_tsv.py ${{ inputs.resources }}/status-lists/tmp ${{ secrets.STS_AUTHORIZATION_KEY }} || exit 0
+          rm -rf "$INPUT_RESOURCES"/status-lists/tmp
+          mkdir -p "$INPUT_RESOURCES"/status-lists/tmp
+          python3 ./scripts/api/api_to_tsv.py "$INPUT_RESOURCES"/status-lists/tmp "$SECRET_STS_AUTHORIZATION_KEY" || exit 0
       # - name: Process NHM tsv
       #   run: |
       #     perl -plne '
@@ -168,18 +174,23 @@ jobs:
       #       s/$/\tsample_collected\tDTOL\tNHM/;
       #     ' ${{ inputs.resources }}/status-lists/tmp/nhm.raw > ${{ inputs.resources }}/status-lists/tmp/nhm.tsv
       - name: Process VGP tsv
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
           perl -plne '
             s/(.*taxon_id.*)$/$1\tlong_list\tsample_collected\tsample_acquired\tin_progress\tinsdc_submitted\tinsdc_open\tpublished/;
             s/(.*0-data_queued.*)$/$1\tVGP\tVGP\tVGP\t\t\t\t/;
             s/(.(1-DNA_isolation|2-data_progress|3-data_done|4-asm_progress|5-asm_done|6-asm_curation|7-asm_curated).*)$/$1\tVGP\tVGP\tVGP\tVGP\t\t\t/;
             s/(.*8-NCBI.*)$/$1\tVGP\tVGP\tVGP\tVGP\tVGP\tVGP\t/;
-          ' ${{ inputs.resources }}/status-lists/tmp/vgp.raw > ${{ inputs.resources }}/status-lists/tmp/vgp.tsv
+          ' "$INPUT_RESOURCES"/status-lists/tmp/vgp.raw > "$INPUT_RESOURCES"/status-lists/tmp/vgp.tsv
       - name: Fetch from JGI
         # Fetches:
         # - jgi_1kfg.tsv
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          SECRET_JGI_OFFLINE_TOKEN: ${{ secrets.JGI_OFFLINE_TOKEN }}
         run: |
-          python3 ./scripts/jgi_to_tsv.py ${{ inputs.resources }}/status-lists/tmp ${{ secrets.JGI_OFFLINE_TOKEN }} || exit 0
+          python3 ./scripts/jgi_to_tsv.py "$INPUT_RESOURCES"/status-lists/tmp "$SECRET_JGI_OFFLINE_TOKEN" || exit 0
       - name: Fetch status from googlesheets
         # Fetches:
         # {{project}}_expanded.tsv for the following projects:
@@ -206,54 +217,63 @@ jobs:
         # # SQUALOMIX
         # # WA
         # # YGG
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          SECRET_ORIGINAL2_5_SCHEMA: ${{ secrets.ORIGINAL2_5_SCHEMA }}
         run: |
-          python3 ./scripts/import_status.py ${{ inputs.resources }}/status-lists/tmp "${{ secrets.ORIGINAL2_5_SCHEMA }}" || exit 0
+          python3 ./scripts/import_status.py "$INPUT_RESOURCES"/status-lists/tmp "$SECRET_ORIGINAL2_5_SCHEMA" || exit 0
       - name: Fetch other from googlesheets
         # Fetches:
         # - cngb.tsv
         # - DTOL_assembly_informatics_status_kmer_draft.tsv
         # - DTOL_Plant_Genome_Size_Estimates.tsv
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          rm -rf ${{ inputs.resources }}/assembly-data/tmp
-          mkdir -p ${{ inputs.resources }}/assembly-data/tmp
-          rm -rf ${{ inputs.resources }}/genomesize-karyotype/tmp
-          mkdir -p ${{ inputs.resources }}/genomesize-karyotype/tmp
+          rm -rf "$INPUT_RESOURCES"/assembly-data/tmp
+          mkdir -p "$INPUT_RESOURCES"/assembly-data/tmp
+          rm -rf "$INPUT_RESOURCES"/genomesize-karyotype/tmp
+          mkdir -p "$INPUT_RESOURCES"/genomesize-karyotype/tmp
           docker pull genomehubs/r-ver:latest
           docker run --rm --user $UID:$GROUPS \
             -v $GITHUB_WORKSPACE:/goat-data \
-            -v ${{ inputs.resources }}:/tmp \
+            -v "$INPUT_RESOURCES":/tmp \
             -w /goat-data \
             genomehubs/r-ver:latest \
             Rscript ./scripts/get_googlesheets.R /tmp/genomesize-karyotype/tmp /tmp/assembly-data/tmp
       - name: Move cngb taxon files or fallback to previous
         run: |
-          mkdir -p ${{ inputs.resources }}/assembly-data-taxon
+          mkdir -p "$INPUT_RESOURCES"/assembly-data-taxon
           ./scripts/update-resources/fetch-or-fallback.sh
         env:
           CMD: cp ${{ inputs.resources }}/assembly-data/cngb.tsv ${{ inputs.resources }}/assembly-data-taxon/
           FALLBACK: s3://goat/resources/assembly-data-taxon/cngb.tsv
           RESOURCES: ${{ inputs.resources }}/assembly-data-taxon
+          INPUT_RESOURCES: ${{ inputs.resources }}
       - name: Move assembly data files or fallback to previous
         run: |
-          FALLBACK=$(ls ${{ inputs.resources }}/assembly-data/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/assembly-data\//g;s/\.failed$//g'|paste -sd, -) \
+          FALLBACK=$(ls "$INPUT_RESOURCES"/assembly-data/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/assembly-data\//g;s/\.failed$//g'|paste -sd, -) \
           ./scripts/update-resources/fetch-or-fallback.sh
         env:
           CMD: mv ${{ inputs.resources }}/assembly-data/tmp/* ./
           RESOURCES: ${{ inputs.resources }}/assembly-data
+          INPUT_RESOURCES: ${{ inputs.resources }}
       - name: Move genomesize/karyotype files or fallback to previous
         run: |
-          FALLBACK=$(ls ${{ inputs.resources }}/genomesize-karyotype/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/genomesize-karyotype\//g;s/\.failed$//g'|paste -sd, -) \
+          FALLBACK=$(ls "$INPUT_RESOURCES"/genomesize-karyotype/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/genomesize-karyotype\//g;s/\.failed$//g'|paste -sd, -) \
           ./scripts/update-resources/fetch-or-fallback.sh
         env:
           CMD: mv ${{ inputs.resources }}/genomesize-karyotype/tmp/* ./
           RESOURCES: ${{ inputs.resources }}/genomesize-karyotype
+          INPUT_RESOURCES: ${{ inputs.resources }}
       - name: Move status list files or fallback to previous
         run: |
-          FALLBACK=$(ls ${{ inputs.resources }}/status-lists/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/status-lists\//g;s/\.failed$//g'|paste -sd, -) \
+          FALLBACK=$(ls "$INPUT_RESOURCES"/status-lists/tmp/*.tsv* | sed 's/.*\//s3:\/\/goat\/resources\/status-lists\//g;s/\.failed$//g'|paste -sd, -) \
           ./scripts/update-resources/fetch-or-fallback.sh
         env:
           CMD: mv ${{ inputs.resources }}/status-lists/tmp/* ./
           RESOURCES: ${{ inputs.resources }}/status-lists
+          INPUT_RESOURCES: ${{ inputs.resources }}
 
   fetch-assembly-links:
     runs-on: [self-hosted, runner1]
@@ -391,9 +411,11 @@ jobs:
           RESOURCES: ${{ inputs.resources }}/assembly-data
 
       - name: Unzip NCBI TAXROOT datasets zip
+        env:
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          unzip -o -d ${{ inputs.resources }}/assembly-data ${{ inputs.resources }}/assembly-data/eukaryota.zip ncbi_dataset/data/assembly_data_report.jsonl
-          ls ${{ inputs.resources }}/assembly-data
+          unzip -o -d "$INPUT_RESOURCES"/assembly-data "$INPUT_RESOURCES"/assembly-data/eukaryota.zip ncbi_dataset/data/assembly_data_report.jsonl
+          ls "$INPUT_RESOURCES"/assembly-data
 
       # - name: Run parse_ncbi_assemblies.py
       #   run: |
@@ -429,8 +451,8 @@ jobs:
           docker run --rm --network=host \
           -v $(pwd)/scripts/parse_ncbi_datasets.py:/genomehubs/parse_ncbi_datasets.py \
           -v \$(pwd):/genomehubs/tmp \
-          -v ${{ inputs.resources }}/assembly-data:/genomehubs/assembly-data \
-          genomehubs/genomehubs:${{ inputs.dockerversion }} bash -c \
+          -v $INPUT_RESOURCES/assembly-data:/genomehubs/assembly-data \
+          genomehubs/genomehubs:$INPUT_DOCKERVERSION bash -c \
             \"/genomehubs/parse_ncbi_datasets.py \
               -f /genomehubs/assembly-data/ncbi_dataset/data/assembly_data_report.jsonl \
               -c /genomehubs/tmp/ncbi_datasets_sample.types.yaml\"" \
@@ -438,3 +460,5 @@ jobs:
         env:
           FALLBACK: s3://goat/resources/assembly-data-sample/ncbi_datasets_sample.tsv.gz
           RESOURCES: ${{ inputs.resources }}/assembly-data-sample
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
+          INPUT_RESOURCES: ${{ inputs.resources }}

@@ -39,7 +39,7 @@ jobs:
               "include_global_state": false,
               "include_aliases": false,
               "rename_pattern" : "--goat--.*",
-              "rename_replacement" : "--goat--${{ env.RELEASE }}"
+              "rename_replacement" : "--goat--'"$RELEASE"'"
               }'
       - name: Add ES index.mapping.nested_objects.limit 1000000
         run: |
@@ -48,7 +48,7 @@ jobs:
             -d '{ "index.mapping.nested_objects.limit" : 1000000 }'
       - name: update config.yaml version
         run: |
-          perl -i -plne 's/^(\s*version:) .*/$1 ${{ env.RELEASE }}/' sources/goat.yaml
+          perl -i -plne 's/^(\s*version:) .*/$1 '"$RELEASE"'/' sources/goat.yaml
       - name: genomehubs index test_taxondir
         run: |
           docker run --rm --network=host \

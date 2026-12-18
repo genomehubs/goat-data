@@ -23,32 +23,40 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Run genomehubs API tests
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
         run: |
-          mkdir -p ${{ inputs.resources }}/projects
+          mkdir -p "$INPUT_RESOURCES"/projects
           docker run --rm \
             --network net-es \
-            -e GH_RELEASE=${{ inputs.release }} \
+            -e GH_RELEASE="$INPUT_RELEASE" \
             -e GH_HUBNAME=goat \
             -e GH_NODE=http://es1:9200 \
             -v `pwd`/sources/goat.yaml:/genomehubs/config/config.yaml \
             -v `pwd`/tests/api/generic:/genomehubs/tests \
-            genomehubs/genomehubs-test:${{ inputs.dockerversion }} \
+            genomehubs/genomehubs-test:"$INPUT_DOCKERVERSION" \
               genomehubs-test-api
 
       - name: Run genomehubs UI tests
         id: ui-tests
         continue-on-error: true
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
+          INPUT_DOCKERVERSION: ${{ inputs.dockerversion }}
         run: |
-          mkdir -p ${{ inputs.resources }}/projects
+          mkdir -p "$INPUT_RESOURCES"/projects
           docker run --rm \
             --network net-es \
-            -e GH_RELEASE=${{ inputs.release }} \
+            -e GH_RELEASE="$INPUT_RELEASE" \
             -e GH_HUBNAME=goat \
             -e GH_API_PORT=3000 \
             -e GH_NODE=http://es1:9200 \
             -v `pwd`/tests/ui:/genomehubs/tests \
-            -v ${{ inputs.resources }}/projects:/genomehubs/tests-out \
-            genomehubs/genomehubs-test:${{ inputs.dockerversion }} \
+            -v "$INPUT_RESOURCES"/projects:/genomehubs/tests-out \
+            genomehubs/genomehubs-test:"$INPUT_DOCKERVERSION" \
               genomehubs-test-ui
 
       - name: Upload UI test debug artifacts
@@ -64,5 +72,8 @@ jobs:
         run: exit 1
 
       - name: Copy test images to S3
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_RESOURCES: ${{ inputs.resources }}
         run: |
-          s3cmd put setacl --acl-public ${{ inputs.resources }}/projects s3://goat/releases/${{ inputs.release }}/ --recursive
+          s3cmd put setacl --acl-public "$INPUT_RESOURCES"/projects s3://goat/releases/"$INPUT_RELEASE"/ --recursive
