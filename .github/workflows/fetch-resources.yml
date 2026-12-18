@@ -19,11 +19,14 @@ on:
       STS_AUTHORIZATION_KEY:
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   fetch-ncbi-datasets:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch NCBI datasets executable
         run: |
           ./scripts/update-resources/fetch-or-fallback.sh
@@ -36,7 +39,7 @@ jobs:
   fetch-genomehubs-api:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch GenomeHubs API executable
         run: |
           ./scripts/update-resources/fetch-or-fallback.sh
@@ -51,7 +54,7 @@ jobs:
   fetch-genomehubs-ui:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch GenomeHubs UI executable
         run: |
           ./scripts/update-resources/fetch-or-fallback.sh
@@ -66,7 +69,7 @@ jobs:
   fetch-blobtoolkit:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch BlobToolKit
         run: |
           CMD="docker run --rm --network=host \
@@ -97,7 +100,7 @@ jobs:
   fetch-genomehubs-taxonomy:
     runs-on: [self-hosted, runner2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch GenomeHubs taxonomy
         run: |
           mkdir -p ${{ inputs.resources }}/genomehubs-taxonomy && \
@@ -144,7 +147,7 @@ jobs:
   fetch-from-apis:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
@@ -255,7 +258,7 @@ jobs:
   fetch-assembly-links:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch UCSC accession list
         run: |
           ./scripts/update-resources/fetch-or-fallback.sh
@@ -372,7 +375,7 @@ jobs:
   fetch-ncbi-datasets-zip:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch NCBI TAXROOT datasets zip
         run: |
           ./scripts/update-resources/fetch-or-fallback.sh

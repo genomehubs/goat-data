@@ -8,6 +8,9 @@ env:
   TAXROOT: '["2759"]'
   RESOURCES: /home/ubuntu/resources
 
+permissions:
+  contents: read
+
 jobs:
   set-variables:
     runs-on: ubuntu-latest
@@ -65,6 +68,8 @@ jobs:
       resources: ${{ needs.set-variables.outputs.resources }}
 
   index-directories:
+    permissions:
+      contents: write
     needs:
       - set-variables
       - init-release

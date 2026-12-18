@@ -18,13 +18,16 @@ on:
                 default: "/home/ubuntu/resources"
                 type: string
 
+permissions:
+  contents: read
+
 jobs:
     test-index:
         runs-on: [self-hosted, runner1]
         timeout-minutes: 60
         steps:
             - name: checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
               with:
                   persist-credentials: false
                   clean: true

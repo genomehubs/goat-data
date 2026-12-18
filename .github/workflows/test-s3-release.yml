@@ -16,6 +16,9 @@ env:
     DOCKERVERSION: develop
     RESOURCES: ${{ inputs.resources }}
 
+permissions:
+  contents: read
+
 jobs:
     set-variables:
         runs-on: ubuntu-latest

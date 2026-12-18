@@ -12,13 +12,16 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   index-directories-1:
     runs-on: [self-hosted, runner1]
     timeout-minutes: 600
     steps:
       - name: checkout first
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token
           clean: true
@@ -112,6 +115,8 @@ jobs:
             -d' { "indices": "assembly*${{ inputs.release }},attributes*${{ inputs.release }},feature*${{ inputs.release }},identifiers*${{ inputs.release }},sample*${{ inputs.release }},taxon-*${{ inputs.release }}", "include_global_state":false}'
 
   index-directories-2:
+    permissions:
+      contents: write
     runs-on: [self-hosted, runner1]
     timeout-minutes: 600
     needs:
@@ -221,7 +226,7 @@ jobs:
 
       - name: Push changes
         if: steps.check-changes.outcome == 'failure'
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@7fba72704ad2db819788db8f2d9e7d1dfbebe089 # master
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ inputs.release }}

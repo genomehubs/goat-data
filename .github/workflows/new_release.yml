@@ -7,6 +7,9 @@ env:
   DOCKERVERSION: latest
   TAXROOT: 2759
 
+permissions:
+  contents: read
+
 jobs:
   get_dockers:
     runs-on: [self-hosted, runner1]
@@ -17,6 +20,8 @@ jobs:
           docker run --rm genomehubs/genomehubs sh -c 'echo $CONTAINER_VERSION'
 
   update_ncbi_ena_tolids:
+    permissions:
+      contents: write
     needs:
       - get_dockers
     runs-on: [self-hosted, runner1]
@@ -28,7 +33,7 @@ jobs:
       - name: Get release name from date
         run: echo "RELEASE=$(date +'%Y.%m.%d')" | tee /tmp/CURRENT_RELEASE >> $GITHUB_ENV
       - name: checkout first
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token
           clean: true
@@ -107,12 +112,14 @@ jobs:
           git commit -m "Add changes from workflow running $RELEASE"
 
       - name: Push changes
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@7fba72704ad2db819788db8f2d9e7d1dfbebe089 # master
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ env.RELEASE }}
 
   update_api_googlesheets_data:
+    permissions:
+      contents: write
     needs:
       - get_dockers
       - update_ncbi_ena_tolids
@@ -125,7 +132,7 @@ jobs:
 
       - name: Get bash release name
         run: cat /tmp/CURRENT_RELEASE >> $GITHUB_ENV
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
@@ -187,7 +194,7 @@ jobs:
           git add -A
           git commit -m "Add changes from workflow running $RELEASE"
       - name: Push changes
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@7fba72704ad2db819788db8f2d9e7d1dfbebe089 # master
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ env.RELEASE }}
@@ -201,7 +208,7 @@ jobs:
       - name: Get bash release name
         run: cat /tmp/CURRENT_RELEASE >> $GITHUB_ENV
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
@@ -296,6 +303,8 @@ jobs:
             -d' { "indices": "assembly*${{env.RELEASE}},attributes*${{env.RELEASE}},feature*${{env.RELEASE}},identifiers*${{env.RELEASE}},sample*${{env.RELEASE}},taxon*${{env.RELEASE}}", "include_global_state":false}'
 
   genomehubs_index_attributes:
+    permissions:
+      contents: write
     needs:
       - get_dockers
       - genomehubs_init
@@ -306,7 +315,7 @@ jobs:
       - name: Get bash release name
         run: cat /tmp/CURRENT_RELEASE >> $GITHUB_ENV
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
@@ -465,7 +474,7 @@ jobs:
           git add -A
           git commit -m "Add changes from workflow running $RELEASE"
       - name: Push changes
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@7fba72704ad2db819788db8f2d9e7d1dfbebe089 # master
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ env.RELEASE }}
@@ -479,7 +488,7 @@ jobs:
       - name: Get bash release name
         run: cat /tmp/CURRENT_RELEASE >> $GITHUB_ENV
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
@@ -546,7 +555,7 @@ jobs:
       - name: Get bash release name
         run: cat /tmp/CURRENT_RELEASE >> $GITHUB_ENV
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.

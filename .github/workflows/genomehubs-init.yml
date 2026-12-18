@@ -12,11 +12,14 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   prepare-snapshots:
     runs-on: [self-hosted, runner1]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Check es health
         run: curl -s "es1:9200/_cat/health"
